@@ -16,7 +16,6 @@
 :root{
   --p1:#FFE9ED; --p2:#FFC9D4; --p3:#FFA6BB; --p4:#FF7FA1; --p5:#E4587C; --p6:#B93C5F;
   --u:calc(100cqw / 1242);           /* 1 px del PSD */
-  --shadow:drop-shadow(calc(4*var(--u)) calc(6*var(--u)) calc(2*var(--u)) rgba(95,30,50,.30));
 }
 
 *{box-sizing:border-box;margin:0;padding:0}
@@ -65,8 +64,9 @@ u{text-decoration-thickness:.06em;text-underline-offset:.12em}
   width:calc(var(--w) * var(--u));
   z-index:3;
 }
-.p img{display:block;width:100%;height:auto;filter:var(--shadow)}
-.p img.soft{filter:none}
+.p img{display:block;width:100%;height:auto}
+/* La sombra de papel viene horneada en la imagen (8px extra a la derecha, 10 abajo) */
+.p img:not(.soft){width:calc((var(--w) + 8) * var(--u));max-width:none}
 .side{z-index:4}
 
 /* Botones */
@@ -84,48 +84,10 @@ u{text-decoration-thickness:.06em;text-underline-offset:.12em}
 .btn:focus-visible{outline:3px solid var(--p6);outline-offset:4px;border-radius:8px}
 .btn:active .in{scale:.96}
 
-/* ===== Animaciones ===== */
-/* Entrada tipo recorte arrastrado (con leve asentado) */
-@keyframes drag{
-  0%  {opacity:0;transform:translate(var(--fx),var(--fy)) rotate(var(--fr)) scale(1.08)}
-  15% {opacity:1}
-  65% {transform:translate(calc(var(--fx) * -.03),calc(var(--fy) * -.03)) rotate(calc(var(--fr) * -.1)) scale(1.02)}
-  100%{opacity:1;transform:none}
-}
-/* Semi-flotado stop-motion (saltos cortos y sutiles) */
-@keyframes jig{
-  0%  {transform:translate(0,0) rotate(0deg)}
-  25% {transform:translate(calc(var(--j) * .8),calc(var(--j) * -1)) rotate(calc(var(--a) * 1))}
-  50% {transform:translate(calc(var(--j) * -.6),calc(var(--j) * .4)) rotate(calc(var(--a) * -.6))}
-  75% {transform:translate(calc(var(--j) * .3),calc(var(--j) * .9)) rotate(calc(var(--a) * .5))}
-  100%{transform:translate(0,0) rotate(0deg)}
-}
-/* Textos secundarios */
-@keyframes rise{
-  from{opacity:0;transform:translateY(calc(30 * var(--u)))}
-  to  {opacity:1;transform:none}
-}
-
-.js .pc .in{opacity:0}
-.js .pc.on .in{
-  will-change:transform,opacity;
-  animation:drag var(--dur,1.2s) cubic-bezier(.25,.75,.3,1) var(--d,0s) both;
-}
-.js .pc .fl{
-  --j:calc(3 * var(--u));--a:.8deg;
-  animation:jig var(--jd,2s) steps(1,end) calc(var(--d,0s) + var(--dur,1.2s)) infinite;
-  animation-play-state:paused;
-}
-.js .pc.lt .fl,.js .pc.num .fl{--j:calc(2.5 * var(--u));--a:1.4deg}
-.js .pc.side .fl{--j:calc(4.5 * var(--u));--a:1deg}
-.js .pc.btn .fl{--j:calc(1.5 * var(--u));--a:.4deg}
-.js .pc.on.run .fl{animation-play-state:running;will-change:transform}
-
-.js .tx{opacity:0}
-.js .tx.on{animation:rise .9s cubic-bezier(.2,.7,.2,1) var(--d,0s) both;will-change:transform,opacity}
-
-/* Texto en grande con entrada collage (MARTES, 8 AM, MODULO 2) */
-.js .tx.big.on{animation:drag 1.2s cubic-bezier(.25,.75,.3,1) var(--d,0s) both}
+/* ===== Animaciones =====
+   Se hacen con Web Animations en script.js (valores fijos en px/deg,
+   solo transform y opacity) para que el celular las mueva en la GPU. */
+.js .pc .in,.js .tx{opacity:0}
 
 /* Destellos de estrellas (solo en espacios libres, debajo de todo) */
 .sp{
@@ -135,16 +97,8 @@ u{text-decoration-thickness:.06em;text-underline-offset:.12em}
   width:calc(var(--s) * var(--u));
 }
 .sp img{display:block;width:100%;height:auto;opacity:0;transform:scale(.2)}
-@keyframes twinkle{
-  0%  {opacity:0;transform:scale(.2) rotate(0deg)}
-  22% {opacity:.85;transform:scale(1) rotate(calc(var(--tr) * .45))}
-  48% {opacity:0;transform:scale(.35) rotate(var(--tr))}
-  100%{opacity:0;transform:scale(.2) rotate(var(--tr))}
-}
-.sp.run img{animation:twinkle var(--td,4.5s) ease-in-out var(--tdl,0s) infinite;will-change:transform,opacity}
 
 /* Accesibilidad: sin movimiento */
 @media (prefers-reduced-motion:reduce){
-  .js .pc .in,.js .tx{opacity:1 !important;animation:none !important}
-  .js .pc .fl{animation:none !important}
+  .js .pc .in,.js .tx{opacity:1 !important}
 }
